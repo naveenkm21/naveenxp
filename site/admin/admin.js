@@ -1,5 +1,5 @@
-// Kayzee XP Control Panel (admin). Plain ES module, no framework.
-import { normalizeUrl, toEmbedUrl, detectType, providerName, slugify, spotifyPlaylistId, youtubeId } from './embed.js';
+// Naveen XP Control Panel (admin). Plain ES module, no framework.
+import { normalizeUrl, toEmbedUrl, detectType, providerName, slugify, youtubeId } from './embed.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -14,7 +14,7 @@ const el = (tag, props = {}, ...kids) => {
   for (const kid of kids.flat()) if (kid != null) n.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
   return n;
 };
-const FAKE_HOST = 'http://www.kayzee.xp/projects/';
+const FAKE_HOST = 'http://www.naveen.xp/projects/';
 
 // ------------------------------------------------------------------ sprites (from the site's voxel icon set)
 let SPR = null;
@@ -23,7 +23,7 @@ async function loadSprites() {
     const S = await import('/sprites.js');
     const lib = {
       folder: S.buildFolder?.(), doc: S.buildDoc?.(), monitor: S.buildMonitor?.(), about: S.buildMonitor?.(),
-      sun: S.buildSun?.(), net: S.buildNet?.(), cd: S.buildCD?.(), envelope: S.buildEnvelope?.(),
+      sun: S.buildSun?.(), net: S.buildNet?.(), video: S.buildMedia?.(), envelope: S.buildEnvelope?.(),
     };
     SPR = { lib, sprite2D: S.sprite2D };
   } catch { SPR = null; }
@@ -68,7 +68,7 @@ function markDirty() {
   const d = isDirty();
   $('#btn-save').disabled = !d;
   $('#cp-title').textContent = d ? 'Control Panel (unsaved changes)' : 'Control Panel';
-  document.title = (d ? '* ' : '') + 'Control Panel · Kayzee XP';
+  document.title = (d ? '* ' : '') + 'Control Panel · Naveen XP';
   renderStatus();
 }
 
@@ -79,14 +79,14 @@ function renderStatus() {
   $('#status-right').textContent = isDirty() ? 'Unsaved changes' : lastSaved ? `Saved ${lastSaved.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : 'Up to date';
   $('#sp-details').innerHTML = '';
   $('#sp-details').append(
-    el('b', {}, 'Kayzee XP'), el('br'),
+    el('b', {}, 'Naveen XP'), el('br'),
     `${n} project${n === 1 ? '' : 's'} (${n - vis} hidden)`, el('br'),
     isDirty() ? el('span', { style: 'color:#a2400e' }, 'You have unsaved changes.') : 'All changes saved.',
   );
 }
 
 // ------------------------------------------------------------------ message box
-function msgbox({ title = 'Kayzee XP', text = '', list = null, kind = 'warn', buttons = [{ label: 'OK', value: true, def: true }] }) {
+function msgbox({ title = 'Naveen XP', text = '', list = null, kind = 'warn', buttons = [{ label: 'OK', value: true, def: true }] }) {
   const modal = $('#mb-modal');
   $('#mb-title').textContent = title;
   const ic = $('#mb-icon');
@@ -160,7 +160,7 @@ $('#logon-form').addEventListener('submit', async (e) => {
 });
 
 async function logoff() {
-  if (isDirty() && !(await confirmBox('You have unsaved changes. Log off anyway and lose them?', 'Log off', { title: 'Log Off Kayzee XP' }))) return;
+  if (isDirty() && !(await confirmBox('You have unsaved changes. Log off anyway and lose them?', 'Log off', { title: 'Log Off Naveen XP' }))) return;
   await api('/api/admin/logout', { method: 'POST', json: {} });
   site = null; savedJson = '';
   markDirty();
@@ -189,8 +189,8 @@ function normalizeLocal(d) {
   return {
     settings: {
       displayName: s.displayName || '', nickname: s.nickname || '', role: s.role || '', location: s.location || '',
-      about: s.about || '', contactEmail: s.contactEmail || '', linkedin: s.linkedin || '',
-      resumePdfUrl: s.resumePdfUrl || '', spotifyPlaylist: s.spotifyPlaylist || '',
+      about: s.about || '', contactEmail: s.contactEmail || '', linkedin: s.linkedin || '', github: s.github || '',
+      resumePdfUrl: s.resumePdfUrl || '', githubRepos: s.githubRepos || '',
       guestbookAuto: s.guestbookAuto === true,
       featured: s.featured || '',
     },
@@ -225,13 +225,12 @@ for (const t of TABS) $(`#tab-${t}`).addEventListener('click', () => selectTab(t
 for (const t of ['settings', 'links', 'guestbook', 'visits']) $(`#sp-${t}`).addEventListener('click', () => selectTab(t));
 
 // ------------------------------------------------------------------ settings form
-const SETTINGS_KEYS = ['displayName', 'nickname', 'role', 'location', 'about', 'contactEmail', 'linkedin', 'resumePdfUrl', 'spotifyPlaylist'];
+const SETTINGS_KEYS = ['displayName', 'nickname', 'role', 'location', 'about', 'contactEmail', 'linkedin', 'github', 'resumePdfUrl', 'githubRepos'];
 function fillSettings() {
   const f = $('#settings-form');
   for (const k of SETTINGS_KEYS) f.elements[k].value = site.settings[k] || '';
   $('#gb-auto').checked = site.settings.guestbookAuto === true;
   fillFeatured();
-  spotifyHint();
 }
 // "When the computer starts": which project opens by itself (kept in step with the project list)
 function fillFeatured() {
@@ -246,18 +245,10 @@ function fillFeatured() {
   sel.value = site.settings.featured || '';
 }
 $('#st-featured').addEventListener('change', (e) => { site.settings.featured = e.target.value; markDirty(); });
-function spotifyHint() {
-  const v = $('#settings-form').elements.spotifyPlaylist.value.trim();
-  const id = spotifyPlaylistId(v);
-  const h = $('#sp-hint');
-  h.textContent = !v ? 'No playlist: the Media Player will use the saved snapshot.' : id ? `Playlist found: ${id}` : 'That does not look like a Spotify playlist link or embed code.';
-  h.style.color = v && !id ? '#b0250d' : '';
-}
 $('#settings-form').addEventListener('input', (e) => {
   const k = e.target.name;
   if (!SETTINGS_KEYS.includes(k)) return;
   site.settings[k] = e.target.value;
-  if (k === 'spotifyPlaylist') spotifyHint();
   markDirty();
 });
 $('#settings-form').addEventListener('submit', (e) => e.preventDefault());
@@ -265,7 +256,7 @@ $('#settings-form').addEventListener('submit', (e) => e.preventDefault());
 // ------------------------------------------------------------------ project list
 function thumbFor(p) {
   const box = el('div', { class: 'thumb', 'aria-hidden': 'true' });
-  const fallback = () => { box.innerHTML = ''; const c = icon(p.type === 'video' ? 'cd' : p.type === 'image' ? 'doc' : 'folder'); if (c) box.append(c); };
+  const fallback = () => { box.innerHTML = ''; const c = icon(p.type === 'video' ? 'video' : p.type === 'image' ? 'doc' : 'folder'); if (c) box.append(c); };
   let src = p.cover || (p.type === 'image' ? p.url : '');
   const yt = !src && youtubeId(p.url);
   if (yt) src = `https://i.ytimg.com/vi/${yt}/mqdefault.jpg`;
@@ -507,7 +498,7 @@ pdForm.addEventListener('submit', (e) => {
   const title = f.title.value.trim();
   if (!title) errs.push('Give the project a title.');
   const coverRaw = f.cover.value.trim();
-  const cover = coverRaw ? normalizeUrl(coverRaw) : '';
+  const cover = coverRaw ? coverUrl(coverRaw) : '';
   if (coverRaw && !cover) errs.push('The cover image must be an http(s) link.');
   if (errs.length) { $('#pd-err').textContent = errs.join(' '); return; }
   const id = uniqueSlug(slugify(f.id.value) || slugify(title), pd.index);
@@ -541,16 +532,17 @@ function liveOk({ status, data }, errEl) {
     : status === 0 ? 'Could not reach the server. Check your connection.'
     : (data.errors && data.errors.join(' ')) || 'The server could not do that. Try again in a moment.';
   if (errEl) errEl.textContent = msg;
-  else msgbox({ title: 'Kayzee XP', text: msg, kind: 'error' });
+  else msgbox({ title: 'Naveen XP', text: msg, kind: 'error' });
   return false;
 }
 
 // ------------------------------------------------------------------ recruiter links
 // The room (the page recruiters land on) lives on its own address in production.
-const LINK_ORIGIN = location.hostname === 'kayzee-xp.vercel.app' ? 'https://kayzee-room.vercel.app' : location.origin;
+const coverUrl = (v) => (/^\/data\/covers\/[\w.-]+$/.test(String(v).trim()) ? String(v).trim() : normalizeUrl(v));
+const LINK_ORIGIN = location.origin;
 const linkUrl = (slug) => `${LINK_ORIGIN}/hi/${slug}`;
 const NOTE_MAX = 26;
-const OPEN_FIXED = [['', 'Nothing, just the desktop'], ['resume', 'My Resume'], ['projects', 'My Projects'], ['contact', 'Contact Me'], ['about', 'About Me'], ['music', 'My Music'], ['guestbook', 'Guestbook']];
+const OPEN_FIXED = [['', 'Nothing, just the desktop'], ['resume', 'My Resume'], ['projects', 'My Projects'], ['contact', 'Contact Me'], ['about', 'About Me'], ['github', 'My GitHub'], ['guestbook', 'Guestbook']];
 const lkForm = $('#lk-form');
 let links = [];
 let linkStats = new Map(); // slug -> { opens, lastTs, zoomed }
@@ -716,7 +708,7 @@ $('#gb-auto').addEventListener('change', (e) => {
 
 // ------------------------------------------------------------------ visits
 const APP_LABELS = {
-  about: 'About Me', resume: 'Resume', projects: 'Projects', browser: 'Explorer', media: 'Media Player', contact: 'Contact', music: 'Music',
+  about: 'About Me', resume: 'Resume', projects: 'Projects', browser: 'Explorer', media: 'Media Player', contact: 'Contact', github: 'GitHub',
   notepad: 'Notepad', recycle: 'Recycle Bin', paint: 'Paint', mines: 'Mines', solitaire: 'Solitaire', pinball: 'Pinball', guestbook: 'Guestbook',
   games: 'Games', welcome: 'Welcome', display: 'Display', lightbox: 'Photo viewer', fastlane: 'Fast lane', 'cv-download': 'CV download',
 };

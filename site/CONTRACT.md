@@ -14,7 +14,7 @@ The look is LOCKED. The art direction is whatever `index.html` / `main.js` / `wo
 ## Ownership (only edit files you own)
 - **core**: `index.html`, `main.js`, `world.js`, `sprites.js`, `style.css`, `wm.js`, `shell.js`, `xp.css`, `lib/*`
 - **apps**: `apps/about.*`, `apps/resume.*`, `apps/projects.*`, `apps/browser.*`, `apps/media.*`, `apps/contact.*`, `apps/notepad.*`, `apps/recycle.*`, `apps/paint.*`, `lib/resume-data.js`
-- **music**: `apps/music.*`
+- **github**: `apps/github.*`
 - **games**: `apps/mines.*`, `apps/solitaire.*`, `apps/pinball.*`
 - **backend**: `api/**`, `admin/**`, `dev/server.mjs`, `vercel.json`, `package.json`, `data/site.json`
 
@@ -27,7 +27,7 @@ export default {
   id: 'projects',                 // must match the file name
   title: 'My Projects',           // window title (may be changed later via ctx.setTitle)
   icon: 'projects',               // sprite key; core provides sprite2D icons for these keys:
-                                  // about resume projects music contact games recycle notepad paint browser media mines solitaire pinball folder sun net speaker
+                                  // about resume projects github contact games recycle notepad paint browser media mines solitaire pinball folder sun net speaker
   size: [760, 520],               // default content size in CSS px (the window chrome is added around it)
   minSize: [420, 300],
   single: true,                   // true = focus the existing window instead of opening a 2nd one
@@ -57,13 +57,12 @@ If core hasn't written `xp.css` yet when you start, style these classes yourself
 same colours as `style.css` (`--luna-*` tokens). Core will keep these class names.
 
 ## Deep links / registry
-Core keeps a registry list in `apps/index.js` (core owns it): `['about','resume','projects','browser','media','contact','music','notepad','recycle','paint','mines','solitaire','pinball']`.
+Core keeps a registry list in `apps/index.js` (core owns it): `['about','resume','projects','browser','media','contact','github','notepad','recycle','paint','mines','solitaire','pinball']`.
 `/?open=<id>` or `/?open=project:<projectId>` skips boot and login.
 
 ## Data
-`data/site.json` holds `{ settings: {displayName, nickname, role, location, about, contactEmail, linkedin, resumePdfUrl, spotifyPlaylist}, projects: [{id,title,category,year,description,url,type:'page'|'video'|'image',cover,visible}] }`.
+`data/site.json` holds `{ settings: {displayName, nickname, role, location, about, contactEmail, linkedin, resumePdfUrl, githubRepos}, projects: [{id,title,category,year,description,url,type:'page'|'video'|'image',cover,visible}] }`.
 Read it through `ctx.site` only. The backend serves it from Vercel Blob in production.
-- `/api/spotify?playlist=<id or url>` returns `{name, owner, cover, tracks:[{title, artists, ms, uri}]}`. Fall back to `/data/playlist-snapshot.json`.
 - `/api/contact` takes a POST `{from, subject, message, website(honeypot)}` and returns `{ok:true}`, or `{ok:false, mailto}` when no email provider is configured.
 
 ## Originality rules (hard)

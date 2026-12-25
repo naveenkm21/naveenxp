@@ -13,11 +13,11 @@ export const LIMITS = {
 };
 
 /** Where a recruiter link can land first ('' = just the desktop). `project:<id>` is checked against the site. */
-export const OPEN_TARGETS = ['', 'resume', 'projects', 'contact', 'about', 'music', 'guestbook'];
+export const OPEN_TARGETS = ['', 'resume', 'projects', 'contact', 'about', 'github', 'guestbook'];
 
 /** Things a visit may report having opened. */
 const APP_IDS = new Set([
-  'about', 'resume', 'projects', 'browser', 'media', 'contact', 'music', 'notepad', 'recycle', 'paint',
+  'about', 'resume', 'projects', 'browser', 'media', 'contact', 'github', 'notepad', 'recycle', 'paint',
   'mines', 'solitaire', 'pinball', 'guestbook', 'games', 'welcome', 'display',
   'lightbox', 'fastlane', 'cv-download',
 ]);
@@ -59,7 +59,7 @@ export function defaultNote(company) {
 
 /** Stable, non-reversible stand-in for the visitor's IP address. The address itself is never stored. */
 export function ipHash(req) {
-  const key = process.env.SESSION_SECRET || process.env.BLOB_READ_WRITE_TOKEN || 'kayzee-xp';
+  const key = process.env.SESSION_SECRET || process.env.BLOB_READ_WRITE_TOKEN || 'naveen-xp';
   return createHmac('sha256', key).update('ip:' + clientIp(req)).digest('hex').slice(0, 16);
 }
 

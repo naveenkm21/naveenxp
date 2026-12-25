@@ -1,5 +1,5 @@
 // Validate + sanitise the site document before it is stored.
-import { normalizeUrl, toEmbedUrl, detectType, slugify, spotifyPlaylistId } from '../../admin/embed.js';
+import { normalizeUrl, toEmbedUrl, detectType, slugify } from '../../admin/embed.js';
 
 export const LIMITS = {
   displayName: 80, nickname: 40, role: 200, location: 120, about: 4000,
@@ -42,7 +42,7 @@ export function validateSite(input) {
   if (email && (email.length > LIMITS.contactEmail || !EMAIL_RE.test(email))) errors.push('settings.contactEmail is not a valid email address');
   settings.contactEmail = email;
 
-  for (const k of ['linkedin', 'resumePdfUrl']) {
+  for (const k of ['linkedin', 'github', 'resumePdfUrl']) {
     const raw = clean(sIn[k]);
     if (!raw) { settings[k] = ''; continue; }
     const u = normalizeUrl(raw);
@@ -51,13 +51,9 @@ export function validateSite(input) {
     settings[k] = u;
   }
 
-  const sp = clean(sIn.spotifyPlaylist);
-  if (!sp) settings.spotifyPlaylist = '';
-  else {
-    const id = spotifyPlaylistId(sp);
-    if (!id) errors.push('settings.spotifyPlaylist must be a Spotify playlist link, URI or embed code');
-    settings.spotifyPlaylist = id ? `https://open.spotify.com/playlist/${id}` : '';
-  }
+  // My GitHub window: "repo-name | description", one per line
+  settings.githubRepos = clean(sIn.githubRepos, true);
+  if (settings.githubRepos.length > 6000) errors.push('settings.githubRepos is too long (max 6000 characters)');
 
   // Guestbook: show new entries without approval (optional, off by default).
   if (sIn.guestbookAuto !== undefined && sIn.guestbookAuto !== null && typeof sIn.guestbookAuto !== 'boolean') errors.push('settings.guestbookAuto must be true or false');
@@ -92,7 +88,8 @@ export function validateSite(input) {
     if (!TYPES.includes(type)) errors.push(`${label}.type must be one of ${TYPES.join(', ')}`);
 
     const coverRaw = clean(p.cover);
-    const cover = coverRaw ? normalizeUrl(coverRaw) : '';
+    // covers stored with the site (/data/covers/x.jpg) are fine as they are
+    const cover = /^\/data\/covers\/[\w.-]+$/.test(coverRaw) ? coverRaw : coverRaw ? normalizeUrl(coverRaw) : '';
     if (coverRaw && !cover) errors.push(`${label}.cover must be an http(s) image URL`);
     else if (cover.length > LIMITS.url) errors.push(`${label}.cover is too long`);
 

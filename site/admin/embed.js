@@ -118,14 +118,3 @@ export function slugify(s, max = 48) {
   }
   return out.replace(/-+$/g, '');
 }
-
-/** Spotify playlist id from an id, open.spotify.com URL, spotify: URI or embed code. Null if none. */
-export function spotifyPlaylistId(input) {
-  const s = extractIframeSrc(input);
-  if (!s) return null;
-  if (/^[A-Za-z0-9]{22}$/.test(s)) return s;
-  const uri = s.match(/^spotify:(?:user:[^:]+:)?playlist:([A-Za-z0-9]{22})$/);
-  if (uri) return uri[1];
-  const m = s.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(?:embed\/)?(?:user\/[^/]+\/)?playlist\/([A-Za-z0-9]{22})/);
-  return m ? m[1] : null;
-}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kayzee XP: apps test harness</title>
+<title>Naveen XP: apps test harness</title>
 <link rel="icon" href="data:,">
 <script>
   // surface every failure visibly (and to CDP tests via window.__kzErrors)
@@ -108,8 +108,8 @@ window.open = (u, ...rest) => { window.__kzLog.push({ open: String(u) }); log('w
 
 // ---- sprite icons (same mapping idea as core: key -> voxel sprite)
 const LIB = {
-  projects: S.buildFolder, folder: S.buildFolder, music: S.buildCD, resume: S.buildDoc, notepad: S.buildDoc, about: S.buildMonitor,
-  browser: S.buildMonitor, media: S.buildCD, contact: S.buildEnvelope, games: S.buildJoystick, mines: S.buildJoystick, solitaire: S.buildJoystick,
+  projects: S.buildFolder, folder: S.buildFolder, github: S.buildGit, resume: S.buildDoc, notepad: S.buildDoc, about: S.buildMonitor,
+  browser: S.buildMonitor, media: S.buildMedia, contact: S.buildEnvelope, games: S.buildJoystick, mines: S.buildJoystick, solitaire: S.buildJoystick,
   pinball: S.buildJoystick, recycle: S.buildBin, bin: S.buildBin, paint: S.buildFolder, sun: S.buildSun, speaker: S.buildSpeaker, net: S.buildNet,
 };
 const voxCache = {};

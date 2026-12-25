@@ -1,4 +1,4 @@
-/* Kayzee XP spike — "Voxel Luna" chrome. Original CSS recreation of the design language. */
+/* Naveen XP spike — "Voxel Luna" chrome. Original CSS recreation of the design language. */
 :root {
   --luna-blue-1: #3d95ff;
   --luna-blue-2: #0a5be0;
@@ -17,7 +17,8 @@ body { font-family: var(--ui-font); -webkit-font-smoothing: antialiased; }
 #gl, #fx { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
 #gl { z-index: 0; }
 #css3d-labels { position: fixed; inset: 0; z-index: 1; }
-#css3d { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+/* opacity just under 1: gives the windows their own surface. Without it Chrome sometimes decides a window covers the whole page and stops drawing the hill */
+#css3d { position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: .999; }
 #fx { z-index: 3; pointer-events: none; }
 #grain {
   position: fixed; inset: 0; z-index: 6; pointer-events: none;

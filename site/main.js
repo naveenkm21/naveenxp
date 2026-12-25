@@ -1,4 +1,4 @@
-// Kayzee XP — core. WebGL world + CSS3D windows/labels + WebGL front layer (window slabs + 3D cursor), one camera.
+// Naveen XP — core. WebGL world + CSS3D windows/labels + WebGL front layer (window slabs + 3D cursor), one camera.
 // The world (sky, clouds, hill, grass, light rig, post) is the locked hero look: do not restyle it here.
 import * as THREE from 'three';
 import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
@@ -201,7 +201,7 @@ const cssScene = new THREE.Scene();
 // My Resume and My Projects are the two things a recruiter came for, so they are the biggest icons on the hill;
 // the rest are a little smaller than they were so those two read first.
 const ICONS_HERO = [
-  { key: 'music', label: 'My Music', at: [296, 222], L: D + 900, px: 156, rot: [0.16, -0.42, -0.12] },
+  { key: 'github', label: 'My GitHub', at: [296, 222], L: D + 900, px: 156, rot: [0.16, -0.42, -0.12] },
   { key: 'resume', label: 'My Resume', at: [1050, 150], L: D + 560, px: 172, rot: [0.10, -0.42, 0.07], sel: true },
   { key: 'games', label: 'Games', at: [1330, 172], L: D + 720, px: 138, rot: [0.42, -0.62, 0.02] },
   { key: 'contact', label: 'Contact Me', at: [1392, 384], L: D + 380, px: 138, rot: [0.12, -0.45, 0.10] },
@@ -211,7 +211,7 @@ const ICONS_HERO = [
 ];
 // portrait / phone: two columns the thumb can reach (authored in a 390 x 844 frame)
 const ICONS_GRID = [
-  { key: 'music', label: 'My Music', at: [98, 150], L: D + 700, px: 92, rot: [0.16, -0.42, -0.12] },
+  { key: 'github', label: 'My GitHub', at: [98, 150], L: D + 700, px: 92, rot: [0.16, -0.42, -0.12] },
   { key: 'resume', label: 'My Resume', at: [292, 136], L: D + 500, px: 102, rot: [0.10, -0.42, 0.07], sel: true },
   { key: 'games', label: 'Games', at: [98, 318], L: D + 600, px: 88, rot: [0.42, -0.62, 0.02] },
   { key: 'contact', label: 'Contact Me', at: [292, 326], L: D + 420, px: 86, rot: [0.12, -0.45, 0.10] },
@@ -219,7 +219,7 @@ const ICONS_GRID = [
   { key: 'about', label: 'About Me', at: [292, 540], clear: 40, px: 94, rot: [0.10, -0.62, 0.0] },
   { key: 'bin', label: 'Recycle Bin', at: [96, 772], ground: true, px: 102, rot: [0.03, -0.30, 0.0] },
 ];
-const ICON_APP = { music: 'music', resume: 'resume', games: 'games', contact: 'contact', projects: 'projects', about: 'about', bin: 'recycle' };
+const ICON_APP = { github: 'github', resume: 'resume', games: 'games', contact: 'contact', projects: 'projects', about: 'about', bin: 'recycle' };
 const ICONS = (GRID ? ICONS_GRID.map((ic) => {
   const gx = VW / 390, gy = VH / 844, gs = Math.min(1.6, Math.max(0.8, Math.min(gx, gy)));
   return { ...ic, at: [ic.at[0] * gx, ic.at[1] * gy], px: ic.px * gs };

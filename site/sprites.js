@@ -1,4 +1,4 @@
-// Kayzee XP spike — original pixel-art sprite data + voxel models.
+// Naveen XP spike — original pixel-art sprite data + voxel models.
 // One source of truth: every icon is a voxel volume. The 2D icon (title bar,
 // taskbar, dialog) is the orthographic front projection of that same volume.
 
@@ -121,51 +121,18 @@ export function buildFolder() {
   return new Vox().sprite(rows, pal);
 }
 
-// ---------------------------------------------------------------- My Music: CD + music note
-export function buildCD() {
-  const v = new Vox();
-  const W = 22, cx = 10.5, cy = 10.5;
-  const rows = [];
-  for (let y = 0; y < W; y++) {
-    let row = '';
-    for (let x = 0; x < W; x++) {
-      const dx = x - cx, dy = y - cy, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
-      let ch = '.';
-      if (r > 11.0) ch = '.';
-      else if (r > 10.0) ch = 'K';
-      else if (r < 1.6) ch = '.';
-      else if (r < 2.6) ch = 'H';
-      else if (r < 3.8) ch = 'h';
-      else {
-        const s = Math.cos(2 * (a + 0.75));
-        if (s > 0.62) ch = r < 5.4 ? 'c' : r < 6.8 ? 'g' : r < 8.2 ? 'y' : 'p';
-        else if (s > 0.30) ch = 'S';
-        else ch = (r > 9.2) ? 'e' : 's';
-      }
-      row += ch;
-    }
-    rows.push(row);
-  }
-  v.sprite(rows, {
-    K: '#6b7380', H: '#8a919b', h: '#eef2f6', S: '#f7f9fb', s: '#d9dee5', e: '#bfc6cf',
-    c: '#8fe6f2', g: '#d3f58a', y: '#fbe58c', p: '#f6b0dd',
-  }, { z0: 0, z1: 2 });
-  const note = [ // beamed pair of eighth notes
-    '....NNNNNNNNN',
-    '....NnnnnnnNN',
-    '....NN.....NN',
-    '....N......NN',
-    '....N.......N',
-    '....N.......N',
-    '....N.......N',
-    '....N.......N',
-    '..NNN.....NNN',
-    '.NnNN....NnNN',
-    'NNNNN...NNNNN',
-    'NNNN....NNNN.',
-    '.NN......NN..',
-  ];
-  v.sprite(note, { N: '#141418', n: '#6a6a86' }, { ox: -6, oy: 10, z0: 2, z1: 5 });
+// ---------------------------------------------------------------- My GitHub: a commit graph on a dark tile
+export function buildGit() {
+  const v = new Vox(), W = 24;
+  const tile = Array.from({ length: W }, (_, y) => Array.from({ length: W }, (_, x) => {
+    const e = Math.min(x, y, W - 1 - x, W - 1 - y), corner = Math.min(x, W - 1 - x) + Math.min(y, W - 1 - y);
+    return corner < 3 ? '.' : e === 0 ? 'K' : e === 1 ? 'e' : 'd';
+  }).join(''));
+  v.sprite(tile, { K: '#12161f', e: '#4b566b', d: '#2a3140' }, { z0: 0, z1: 4 });
+  v.box(6, 5, 4, 2, 14, 1, '#dfe5ee');                                          // main branch
+  for (let i = 0; i < 8; i++) v.box(8 + i, 7 + i, 4, 2, 2, 1, '#7cc05a');       // feature branch
+  const node = (x, y, c, l) => v.sprite(['.cc.', 'clcc', 'cccc', '.cc.'], { c, l }, { ox: x, oy: y, z0: 4, z1: 7 });
+  node(5, 3, '#3f86e6', '#a9cbff'); node(5, 17, '#3f86e6', '#a9cbff'); node(15, 14, '#4a9f22', '#b5e59a'); node(5, 10, '#f29a2e', '#ffd9a0');
   return v;
 }
 
@@ -540,7 +507,7 @@ export function buildPaint() {
   return flat(rows, { K: '#8b5a2b', w: '#e8c48e', r: '#e3392f', y: '#ffd23a', g: '#3fb64e', b: '#2f6fe0', p: '#c04fd8', H: '#c98a3a', m: '#bfc4cc', T: '#2b2b30' });
 }
 
-// Kayzee Explorer: globe with a gold orbit
+// Naveen Explorer: globe with a gold orbit
 export function buildBrowser() {
   const S = 17, c = 8;
   const rows = gen(S, S, (x, y) => {

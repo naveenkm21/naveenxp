@@ -87,3 +87,5 @@
 .app-resume.rs-print { display: block; }
 .app-resume.rs-print .rs-page { width: 210mm; height: 297mm; box-shadow: none; break-after: page; page-break-after: always; }
 .app-resume.rs-print .rs-page:last-child { break-after: auto; page-break-after: auto; }
+
+.app-resume .rs-note a, .app-resume .rs-bullets a { color: #2457c9; }

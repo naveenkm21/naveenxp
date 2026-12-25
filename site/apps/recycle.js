@@ -24,12 +24,12 @@ The properly final version lives in My Resume on the desktop.
 `,
   },
   {
-    name: 'my first logo (2013).bmp', icon: 'bmp', type: 'Bitmap Image', size: '1.2 MB', from: 'C:\\My Pictures', deleted: '02/03/2025 10:12',
+    name: 'my first ui design.bmp', icon: 'bmp', type: 'Bitmap Image', size: '1.2 MB', from: 'C:\\My Pictures', deleted: '02/03/2025 10:12',
     text: `${BMP_NOISE}${BMP_NOISE}
 
 [Notepad can't show pictures, which is probably for the best.]
 
-For the record: this was the very first LéFotugrapher logo, 2013.
+For the record: this was my very first UI design.
 It had a lens flare, a drop shadow, a bevel, an outer glow
 and three different fonts. Possibly four.
 
@@ -41,11 +41,11 @@ Taste has improved since. The lens flare is at peace now.
     text: `Excuses for a late assignment (draft)
 -------------------------------------
 
-1. The drone needed charging.
-2. The drone needed charging again.
-3. I was colour grading the footage and lost track of time.
+1. The model was still training.
+2. The model was training again.
+3. I was centring a div and lost track of time.
 4. My laptop picked tonight to install updates.
-5. I was busy writing a press release about the assignment.
+5. It works on my machine.
 
 Status: deleted, never used.
 Turns out it's quicker to just hand the thing in.

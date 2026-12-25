@@ -1,4 +1,4 @@
-// Kayzee XP: the room. The look is a film-quality Blender (Cycles) render projected back onto the real 3D
+// Naveen XP: the room. The look is a film-quality Blender (Cycles) render projected back onto the real 3D
 // geometry from two viewpoints (the seat, and a close-up in front of the monitor), so the camera can drift,
 // push in and park on the CRT, where the live site takes over the glass.
 import * as THREE from 'three';
@@ -149,7 +149,7 @@ function drawSaver(dt) {
   sv.x += sv.vx * dt; sv.y += sv.vy * dt;
   if (sv.x < 20 || sv.x > 1024 - 380) { sv.vx *= -1; sv.x = Math.max(20, Math.min(1024 - 380, sv.x)); sv.hue = (sv.hue + 67) % 360; }
   if (sv.y < 90 || sv.y > 768 - 40) { sv.vy *= -1; sv.y = Math.max(90, Math.min(768 - 40, sv.y)); sv.hue = (sv.hue + 67) % 360; }
-  g.textAlign = 'left'; g.fillStyle = `hsl(${sv.hue} 90% 62%)`; g.font = 'bold 84px Tahoma, Verdana, sans-serif'; g.fillText('Kayzee', sv.x, sv.y);
+  g.textAlign = 'left'; g.fillStyle = `hsl(${sv.hue} 90% 62%)`; g.font = 'bold 84px Tahoma, Verdana, sans-serif'; g.fillText('Naveen', sv.x, sv.y);
   g.font = 'bold 44px Tahoma, Verdana, sans-serif'; g.fillStyle = '#fff'; g.fillText('xp', sv.x + 300, sv.y - 44);
 }
 function drawScreen(dt = 0.016) {
@@ -157,9 +157,9 @@ function drawScreen(dt = 0.016) {
   if (bootT < 0) return;
   if (saver && bootT > 4) { drawSaver(dt); return; }
   if (bootT < 3.4) {
-    g.fillStyle = '#fff'; g.font = 'bold 120px Tahoma, Verdana, sans-serif'; g.textAlign = 'center'; g.fillText('Kayzee', 500, 400);
+    g.fillStyle = '#fff'; g.font = 'bold 120px Tahoma, Verdana, sans-serif'; g.textAlign = 'center'; g.fillText('Naveen', 500, 400);
     g.fillStyle = '#ff7a1a'; g.font = 'bold 60px Tahoma, Verdana, sans-serif'; g.fillText('xp', 735, 330);
-    g.fillStyle = '#fff'; g.font = 'bold 26px Tahoma, Verdana, sans-serif'; g.textAlign = 'left'; g.fillText('Kshitiz Mittal®', 318, 290);
+    g.fillStyle = '#fff'; g.font = 'bold 26px Tahoma, Verdana, sans-serif'; g.textAlign = 'left'; g.fillText('Naveen Kumar®', 318, 290);
     g.strokeStyle = '#b8b8b8'; g.lineWidth = 3; roundRect(392, 500, 240, 26, 8); g.stroke();
     const p = ((bootT * 0.62) % 1) * 300 - 50;
     for (let i = 0; i < 3; i++) {
@@ -378,6 +378,25 @@ const finish = new ShaderPass({
 });
 composer.addPass(finish);
 
+// ---------------------------------------------------------------- my own posters, cards and labels, laid over the ones in the render
+// (each picture is already lit to match the room, with the lamp on and off; corners are in room.json)
+const quadLamp = roomMat.uniforms.uLamp, quadsReady = [];
+for (const q of meta.quads || []) {
+  const c = q.corners.map(B), geo = new THREE.BufferGeometry();   // TL, TR, BR, BL
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(c.flatMap((v) => [v.x, v.y, v.z]), 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2)); geo.setIndex([0, 3, 2, 0, 2, 1]);
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { tOn: { value: null }, tOff: { value: null }, uLamp: quadLamp },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform sampler2D tOn, tOff; uniform float uLamp; varying vec2 vUv; void main(){ gl_FragColor = mix(texture2D(tOff, vUv), texture2D(tOn, vUv), uLamp); }',
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  });
+  const mesh = new THREE.Mesh(geo, mat); mesh.renderOrder = 2; mesh.visible = false; scene.add(mesh);
+  quadsReady.push(Promise.all(['', '-off'].map((x) => loadTex(`/room/wall/${q.key}${x}.${q.ext}`))).then(([on, off]) => { mat.uniforms.tOn.value = on; mat.uniforms.tOff.value = off; mesh.visible = true; }).catch(() => {}));
+}
+// wait for them (up to 6 s) so the room never appears with the pictures from the render underneath
+await Promise.race([Promise.all(quadsReady), new Promise((r) => setTimeout(r, 6000))]);
+
 // ---------------------------------------------------------------- handwriting on the sticky notes (blank in the render, so a note can greet a recruiter)
 const noteTex = [];
 function drawNote(i, text) {
@@ -423,24 +442,24 @@ try { if (sessionStorage.getItem('kz.note') === '0') document.body.classList.add
 document.getElementById('note-x').addEventListener('click', (e) => { e.stopPropagation(); document.body.classList.add('note-off'); try { sessionStorage.setItem('kz.note', '0'); } catch (_) {} });
 
 const ART = [
-  { hot: 'poster_destress', src: 'poster-destress', t: 'It’s That Time of the Year', d: 'Pre-exam Destress campaign poster · DkIT Students’ Union' },
-  { hot: 'poster_ball', src: 'poster-ball', t: 'Enchanted Ball', d: 'Event poster · ESN DkIT' },
-  { hot: 'poster_reset', src: 'poster-reset', t: 'Reset in 60 seconds', d: 'Carousel cover · DkIT Students’ Union' },
-  { hot: 'drawing0', src: 'draw-2-breathe-in-a-box', t: 'Breathe in a box', d: 'Slide from “Reset in 60 seconds”' },
-  { hot: 'drawing1', src: 'draw-6-go-look-at-the-sky', t: 'Go look at the sky', d: 'Slide from “Reset in 60 seconds”' },
-  { hot: 'drawing2', src: 'draw-3-shake-it-out', t: 'Shake it out', d: 'Slide from “Reset in 60 seconds”' },
-  { hot: 'drawing3', src: 'draw-5-look-around', t: 'Look around', d: 'Slide from “Reset in 60 seconds”' },
-  { hot: 'drawing4', src: 'draw-8-do-it-together', t: 'Do it together', d: 'Slide from “Reset in 60 seconds”' },
-  { hot: 'mags', src: 'mag-2-everything-due', t: 'Everything due', d: 'Slide from the Destress campaign' },
-  { src: 'mag-5-start-small', t: 'Start small', d: 'Slide from the Destress campaign' },
-  { src: 'mag-6-not-alone', t: 'Not alone', d: 'Slide from the Destress campaign' },
+  { hot: 'poster_destress', src: 'poster-careerforge', t: 'CareerForge', d: 'Career-readiness platform · Next.js, TypeScript, PostgreSQL' },
+  { hot: 'poster_ball', src: 'poster-fittrack', t: 'FitTrack AI', d: 'Pose-detection fitness coach · Next.js, TensorFlow.js' },
+  { hot: 'poster_reset', src: 'poster-uiuxmockup', t: 'UIUXMockUp', d: 'Real-time collaborative design tool · Next.js, WebSockets' },
+  { hot: 'drawing0', src: 'card-best-uiux', t: 'Best UI/UX', d: 'Winner, CodeSprout Hackathon · April 2026' },
+  { hot: 'drawing1', src: 'card-top-twenty', t: 'Top 20', d: 'Finalist, Bajaj Finserv “Flex It Out” Hackathon · February 2025' },
+  { hot: 'drawing2', src: 'card-spot-the-damage', t: 'Damaged Package Detection', d: 'Parcel quality checks · YOLOv8, Python, Docker' },
+  { hot: 'drawing3', src: 'card-ship', t: 'Commit. Push. Ship.', d: 'CI/CD on GitHub Actions, Docker, Kubernetes, AWS' },
+  { hot: 'drawing4', src: 'card-train', t: 'Train. Test. Repeat.', d: 'PyTorch, YOLOv8, OpenCV, TensorFlow.js' },
+  { hot: 'mags', src: 'mag-jio', t: 'Data Science Intern, Jio Platforms', d: 'May to August 2026' },
+  { src: 'mag-reliance', t: 'ML Intern, Reliance Industries', d: 'December 2024 to January 2025' },
+  { src: 'mag-certified', t: 'Certifications', d: 'Oracle, Google Cloud and NPTEL' },
 ];
-// the radio plays in the room (it does not send you to the computer): clips of my playlist, out of the left speaker
+// the radio plays in the room (it does not send you to the computer): lo-fi made in the browser, out of the left speaker
 const radio = createRadio({ say: (m) => toast(m) });
 const ACT = {
   computer: { tip: COARSE ? 'Tap to power on' : 'Power on the computer', run: () => enter(false) },
-  boombox: { tip: () => (radio.on ? 'Turn the radio off' : 'Turn the radio on'), run: () => { if (!radio.toggle()) toast('Radio off.'); hover = null; } },
-  lanyard: { tip: 'Students’ Union: see my résumé', run: () => enter(false, { id: 'resume' }) },
+  boombox: { tip: () => (radio.isOn('radio') ? 'Turn the radio off' : 'Turn the radio on'), run: () => { if (!radio.toggle()) toast('Radio off.'); hover = null; } },
+  lanyard: { tip: 'My ID card: see my résumé', run: () => enter(false, { id: 'resume' }) },
   note0: { tip: 'Get in touch', run: () => enter(false, { id: 'contact' }) },
   note1: { tip: 'call mum', run: () => toast('Done. She says hi.') },
   camera: { tip: 'See my projects', run: () => enter(false, { id: 'projects' }) },
@@ -450,23 +469,23 @@ const ACT = {
 ART.forEach((a, i) => { if (a.hot) ACT[a.hot] = { tip: a.t, run: () => openArt(i) }; });
 // easter eggs: small things around the room that answer back
 function getCv() {
-  const a = document.createElement('a'); a.href = '/room/Kshitiz_Mittal_CV.pdf'; a.download = 'Kshitiz_Mittal_CV.pdf'; a.target = '_blank'; a.rel = 'noopener';
+  const a = document.createElement('a'); a.href = '/room/Naveen_Kumar_Mohanarajan_Resume.pdf'; a.download = 'Naveen_Kumar_Mohanarajan_Resume.pdf'; a.target = '_blank'; a.rel = 'noopener';
   document.body.append(a); a.click(); a.remove(); seen('cv-download'); toast('CV.DOC saved to your downloads.');
 }
 let bearPokes = 0;
 Object.assign(ACT, {
   bear: { tip: 'Hello', run: () => toast(++bearPokes >= 5 ? 'Okay, okay. He likes you.' : 'He has sat through every draft.') },
   trophy: { tip: 'Trophy', run: () => toast('Awarded for most browser tabs open at once.') },
-  globe: { tip: 'Globe', run: () => toast('Arunachal Pradesh to Dundalk. Long commute.') },
+  globe: { tip: 'Globe', run: () => toast('Jamnagar to Chennai. Long commute.') },
   robot: { tip: 'Robot', run: () => { beep(); toast('BEEP. Portfolio compiled. Zero errors.'); } },
   alarm: { tip: 'What time is it?', run: () => toast(`It is ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}. Good moment to send an interview invite.`) },
   mug: { tip: 'Mug', run: () => toast('Empty. A deadline must be close.') },
-  headphones: { tip: 'Put the headphones on', run: () => enter(false, { id: 'music', args: { shuffle: true } }) },
-  plant: { tip: 'Plant', run: () => toast('Still alive. I keep content calendars the same way.') },
+  headphones: { tip: () => (radio.isOn('phones') ? 'Take the headphones off' : 'Put the headphones on'), run: () => { if (!radio.toggle('phones')) toast('Headphones off.'); hover = null; } },
+  plant: { tip: 'Plant', run: () => toast('Still alive. 99.9% uptime.') },
   succulent: { tip: 'Succulent', run: () => toast('Low maintenance. High output.') },
   switch: { tip: 'Light switch', run: () => party('Party mode. Eight seconds only, this is a workplace.') },
   toybox: { tip: 'Toy box', run: () => toast('Old toys, new tricks.') },
-  backpack: { tip: 'Backpack', run: () => toast('Packed: camera, drone, laptop, charger. Always the charger.') },
+  backpack: { tip: 'Backpack', run: () => toast('Packed: laptop, headphones, charger. Always the charger.') },
 });
 for (let i = 0; i < 4; i++) ACT['car' + i] = { tip: 'Toy car', run: () => { beep(140, 0.25, 'sawtooth'); toast('Vroom.'); } };
 for (const [k, b] of Object.entries(meta.hot || {})) {
@@ -568,19 +587,20 @@ async function openLane() {
   if (laneBuilt) return; laneBuilt = true;
   const site = await siteP, st = site.settings || {}, body = document.getElementById('lane-body');
   body.textContent = '';
-  body.append(el('h1', null, st.displayName || 'Kshitiz Mittal'), el('p', 'role', st.role || ''), el('p', 'about', st.about || ''));
+  body.append(el('h1', null, st.displayName || 'Naveen Kumar Mohanarajan'), el('p', 'role', st.role || ''), el('p', 'about', st.about || ''));
   const row = el('div', 'row');
-  const cv = el('a', 'go primary', 'Download CV (PDF)'); cv.href = st.resumePdfUrl || '/room/Kshitiz_Mittal_CV.pdf'; cv.download = 'Kshitiz_Mittal_CV.pdf'; cv.target = '_blank'; cv.rel = 'noopener';
+  const cv = el('a', 'go primary', 'Download CV (PDF)'); cv.href = st.resumePdfUrl || '/room/Naveen_Kumar_Mohanarajan_Resume.pdf'; cv.download = 'Naveen_Kumar_Mohanarajan_Resume.pdf'; cv.target = '_blank'; cv.rel = 'noopener';
   cv.addEventListener('click', () => seen('cv-download'));
   row.append(cv);
   if (st.contactEmail) { const m = el('a', 'go', 'Email me'); m.href = 'mailto:' + st.contactEmail; row.append(m); }
   if (st.linkedin) { const l = el('a', 'go', 'LinkedIn'); l.href = st.linkedin; l.target = '_blank'; l.rel = 'noopener'; row.append(l); }
+  if (st.github) { const l = el('a', 'go', 'GitHub'); l.href = st.github; l.target = '_blank'; l.rel = 'noopener'; row.append(l); }
   body.append(row, el('h2', null, 'Top work'));
   const list = el('div', 'cards');
   for (const p of (site.projects || []).filter((p) => p.visible !== false).slice(0, 3)) {
     const c = el('button', 'card'); c.type = 'button';
     if (p.cover) { const im = el('img', 'pic'); im.src = p.cover; im.alt = ''; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer'; im.addEventListener('error', () => im.remove(), { once: true }); c.append(im); }
-    c.append(el('span', 'cat', [p.category, p.year].filter(Boolean).join(' · ')), el('strong', null, p.title), el('span', 'desc', p.description || ''), el('span', 'open', 'Open on the computer ›'));
+    c.append(el('span', 'cat', [p.category, p.year].filter(Boolean).join(' · ')), el('strong', null, p.title), el('span', 'desc', (p.description || '').split('\n')[0]), el('span', 'open', 'Open on the computer ›'));
     c.addEventListener('click', (e) => { e.stopPropagation(); closeLane(); enter(true, { id: 'project:' + p.id }); });
     list.append(c);
   }
@@ -627,7 +647,7 @@ function fitIframe(w, h) {
 // the site starts on the desktop (the room already played the boot), so what the tube showed from the chair is what you land on
 function siteUrl(target) {
   const u = new URL(SITE_URL, location.origin);
-  if (target) { u.searchParams.set('open', target.id); if (target.args && target.args.shuffle) u.searchParams.set('shuffle', '1'); }
+  if (target) { u.searchParams.set('open', target.id); }
   else u.searchParams.set('desktop', '1');
   u.searchParams.set('room', '1');
   return u.pathname + u.search;
@@ -641,7 +661,7 @@ function ensureIframe(target) {
   try { localStorage.setItem('kz.seen', '1'); } catch (_) {}
   iframe = document.createElement('iframe');
   fitIframe(parseFloat(crt.style.width), parseFloat(crt.style.height));
-  iframe.src = siteUrl(target); iframe.title = 'Kayzee XP portfolio'; iframe.allow = 'autoplay; encrypted-media; fullscreen; clipboard-write';
+  iframe.src = siteUrl(target); iframe.title = 'Naveen XP portfolio'; iframe.allow = 'autoplay; encrypted-media; fullscreen; clipboard-write';
   crt.prepend(iframe);
   setTimeout(() => { if (!siteReady) { siteReady = true; reveal(); } }, 9000);      // never leave the glass waiting for a slow load
 }
@@ -656,7 +676,7 @@ addEventListener('message', (e) => {
   if (e.data.kz === 'ready') { siteReady = true; reveal(); }
   else if (e.data.kz === 'app' && typeof e.data.id === 'string') {
     seen(e.data.id.slice(0, 60));
-    if (e.data.id === 'music' || e.data.id === 'media') radio.stop();      // the computer is about to play something itself
+    if (e.data.id === 'media') radio.stop();      // the computer is about to play something itself
   }
 });
 function enter(fast, target) {
@@ -730,7 +750,6 @@ addEventListener('resize', () => {
 loadTex('/room/projB.jpg').then((t) => { roomMat.uniforms.tB.value = t; roomMat.uniforms.uHasB.value = 1; kick(); }).catch(() => {});
 setTimeout(loadOff, 4000);
 setTimeout(loadFilm, 1200);
-setTimeout(() => radio.warm(), 6000);      // fetch the station list ahead of the first click on the radio
 window.__kzRoom = { get radio() { return radio.state; }, get dpr() { return DPR; }, get film() { return film.visible; }, get ready() { return Object.fromEntries(Object.entries(films).map(([k, f]) => [k, f.v.readyState])); } };   // for tests
 
 // ---------------------------------------------------------------- who came by (no cookies, no IP kept): shown on the admin page

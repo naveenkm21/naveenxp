@@ -6,7 +6,7 @@ import reversiIcon from '../apps/reversi.icon.js';
 import typerIcon from '../apps/typer.icon.js';
 
 const BUILD = {
-  about: S.buildMonitor, resume: S.buildDoc, projects: S.buildFolder, music: S.buildCD, contact: S.buildEnvelope,
+  about: S.buildMonitor, resume: S.buildDoc, projects: S.buildFolder, github: S.buildGit, contact: S.buildEnvelope,
   games: S.buildJoystick, recycle: S.buildBin, bin: S.buildBin,
   notepad: S.buildNotepad, paint: S.buildPaint, browser: S.buildBrowser, media: S.buildMedia,
   mines: S.buildMines, solitaire: S.buildSolitaire, pinball: S.buildPinball, folder: S.buildFolderPlain,

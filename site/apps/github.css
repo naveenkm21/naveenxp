@@ -1,0 +1,25 @@
+/* My GitHub (apps-owned). Scoped under .app-github */
+.app-github { container-type: inline-size; container-name: kxgithub; }
+.app-github .gh-main { padding: 12px 14px; outline: none; font: 11px/1.45 Tahoma, Verdana, sans-serif; }
+.app-github h2 { margin: 0 0 8px; padding-bottom: 3px; font: bold 11px Tahoma, Verdana, sans-serif; color: #215dc6; border-bottom: 1px solid #c3d3f3; }
+.app-github .gh-graph { margin-bottom: 16px; }
+/* narrow windows cut off the oldest weeks and keep the newest */
+.app-github .gh-cells { position: relative; height: 70px; overflow: clip; }
+.app-github .gh-cells svg { display: block; }
+@container kxgithub (max-width: 760px) { .app-github .gh-cells svg { position: absolute; right: 0; top: 0; } }
+.app-github .gh-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.app-github .gh-card { display: flex; flex-direction: column; gap: 6px; padding: 9px 10px; border: 1px solid #d2dcf0; border-radius: 3px; background: linear-gradient(180deg, #fff, #f3f6fd); min-width: 0; }
+.app-github .gh-card h3 { display: flex; align-items: center; gap: 6px; margin: 0; font: bold 12px Tahoma, Verdana, sans-serif; }
+.app-github .gh-card h3 span { flex: none; line-height: 0; }
+.app-github .gh-card a { color: #0f3fa8; text-decoration: none; overflow-wrap: anywhere; }
+.app-github .gh-card a:hover { text-decoration: underline; }
+.app-github .gh-card p { margin: 0; flex: 1; color: #33322c; }
+.app-github .gh-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; color: #5d5c52; }
+.app-github .gh-meta span { display: inline-flex; align-items: center; gap: 4px; }
+.app-github .gh-dot { width: 9px; height: 9px; border-radius: 50%; }
+.app-github .gh-btns { display: flex; gap: 6px; }
+.app-github .gh-note { color: #5d5c52; }
+@container kxgithub (max-width: 540px) {
+  .app-github .kx-sidepane { display: none; }
+  .app-github .kx-tool .kx-tool-label { display: none; }
+}
