@@ -2,6 +2,19 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/",
+      "missing": [
+        { "type": "query", "key": "open" },
+        { "type": "query", "key": "desktop" },
+        { "type": "query", "key": "room" },
+        { "type": "query", "key": "shot" }
+      ],
+      "destination": "/room",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     { "source": "/admin", "destination": "/admin/index.html" },
     { "source": "/hi/:slug", "destination": "/room" }

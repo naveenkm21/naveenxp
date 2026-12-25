@@ -1,5 +1,7 @@
 # Naveen XP
 
+**Live: https://naveenxp.vercel.app**
+
 Portfolio of Naveen Kumar Mohanarajan (full-stack development, AI/ML, cloud and DevOps). It opens on a 3D bedroom at dusk; click the old computer and the camera pushes in to an XP-style desktop with my résumé, projects, GitHub, games and a guestbook.
 
 Based on [Kayzee XP](https://github.com/lefotugrapher/kayzee-xp), designed and directed by Kshitiz "Kayzee" Mittal. The room, desktop and games are that project's work; the content, posters and project covers here are mine.
@@ -26,5 +28,7 @@ node dev/server.mjs        # http://127.0.0.1:7500  (room at /room, admin at /ad
 | Posters on the wall (lit to match the room) | `site/room/wall/`, positions in `site/room/room.json` under `quads` |
 
 ## Hosting
+
+Deploy with `cd site && npx vercel deploy --prod`. The bare address opens the room; `/?desktop` goes straight to the desktop.
 
 Vercel: static files plus functions in `site/api`. Environment variables: `ADMIN_PASSWORD`, `SESSION_SECRET`, `BLOB_READ_WRITE_TOKEN`; optional `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM`, `GITHUB_TOKEN` (only raises the GitHub rate limit).
